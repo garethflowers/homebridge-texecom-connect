@@ -1,19 +1,17 @@
-import { CharacteristicValue, PlatformAccessory } from "homebridge";
+import type { CharacteristicValue, PlatformAccessory } from "homebridge";
 
-import { ConfigArea } from "../config/config-area";
-import { AccessoryContext } from "../interfaces/accessory-context";
+import type { ConfigArea } from "../config/config-area";
+import type { AccessoryContext } from "../interfaces/accessory-context";
 import { Messages } from "../interfaces/messages";
 import { Request } from "../interfaces/requests";
-import { TexecomConnectPlatform } from "../texecom-connect-platform";
+import type { TexecomConnectPlatform } from "../texecom-connect-platform";
 
 import { TexecomAreaAccessory } from "./texecom-area-accessory";
 
 /**
  * Security System Accessory
  */
-export class SecuritySystemAccessory
-	extends TexecomAreaAccessory {
-
+export class SecuritySystemAccessory extends TexecomAreaAccessory {
 	public constructor(
 		platform: TexecomConnectPlatform,
 		accessory: PlatformAccessory<AccessoryContext<ConfigArea>>,
@@ -23,32 +21,35 @@ export class SecuritySystemAccessory
 			accessory,
 			platform.service.SecuritySystem,
 			platform.characteristic.SecuritySystemCurrentState,
-			platform.characteristic.SecuritySystemCurrentState.DISARMED);
+			platform.characteristic.SecuritySystemCurrentState.DISARMED,
+		);
 
 		// Status - Armed
-		this.platform.accessoryEvent.addListener(
-			Messages.systemArmed,
-			this.statusAlarmed.bind(this));
+		this.platform.accessoryEvent.addListener(Messages.systemArmed, this.statusAlarmed.bind(this));
 
 		// Status - Disarmed
 		this.platform.accessoryEvent.addListener(
 			Messages.systemDisarmed,
-			this.statusDisarmed.bind(this));
+			this.statusDisarmed.bind(this),
+		);
 
 		// Event - Arming
 		this.platform.accessoryEvent.addListener(
 			this.platform.getAccessoryId(this.config, Messages.armingUpdate),
-			this.listenerArming.bind(this));
+			this.listenerArming.bind(this),
+		);
 
 		// Event - Armed
 		this.platform.accessoryEvent.addListener(
 			this.platform.getAccessoryId(this.config, Messages.armUpdate),
-			this.listenerArmed.bind(this));
+			this.listenerArmed.bind(this),
+		);
 
 		// Event - Triggered
 		this.platform.accessoryEvent.addListener(
 			Messages.intruderUpdate,
-			this.listenerTriggered.bind(this));
+			this.listenerTriggered.bind(this),
+		);
 	}
 
 	protected override getCharacteristic(): CharacteristicValue {
@@ -65,13 +66,13 @@ export class SecuritySystemAccessory
 		this.statusDisarmed();
 	}
 
-	protected listenerArmed(
-		value: number,
-	): void {
+	protected listenerArmed(value: number): void {
 		// A00?,0
-		this.setServiceState(value > 1
-			? this.platform.characteristic.SecuritySystemCurrentState.STAY_ARM
-			: this.platform.characteristic.SecuritySystemCurrentState.AWAY_ARM);
+		this.setServiceState(
+			value > 1
+				? this.platform.characteristic.SecuritySystemCurrentState.STAY_ARM
+				: this.platform.characteristic.SecuritySystemCurrentState.AWAY_ARM,
+		);
 	}
 
 	protected listenerArming(): void {
@@ -86,7 +87,9 @@ export class SecuritySystemAccessory
 
 	protected statusAlarmed(): void {
 		// Y
-		if (this.characteristic.value !== this.platform.characteristic.SecuritySystemCurrentState.DISARMED) {
+		if (
+			this.characteristic.value !== this.platform.characteristic.SecuritySystemCurrentState.DISARMED
+		) {
 			return;
 		}
 
@@ -98,10 +101,7 @@ export class SecuritySystemAccessory
 		this.setServiceState(this.platform.characteristic.SecuritySystemCurrentState.DISARMED);
 	}
 
-	private setServiceState(
-		current: CharacteristicValue,
-	): void {
+	private setServiceState(current: CharacteristicValue): void {
 		this.characteristic.setValue(current);
 	}
-
 }

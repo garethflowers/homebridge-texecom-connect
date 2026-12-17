@@ -1,20 +1,17 @@
-import { promisify } from "util";
+import { promisify } from "node:util";
+import type { CharacteristicValue, PlatformAccessory } from "homebridge";
 
-import { CharacteristicValue, PlatformAccessory } from "homebridge";
-
-import { ConfigArea } from "../config/config-area";
-import { AccessoryContext } from "../interfaces/accessory-context";
+import type { ConfigArea } from "../config/config-area";
+import type { AccessoryContext } from "../interfaces/accessory-context";
 import { Request } from "../interfaces/requests";
-import { TexecomConnectPlatform } from "../texecom-connect-platform";
+import type { TexecomConnectPlatform } from "../texecom-connect-platform";
 
 import { TexecomAreaAccessory } from "./texecom-area-accessory";
 
 /**
  * Security System Target Accessory
  */
-export class SecuritySystemTargetAccessory
-	extends TexecomAreaAccessory {
-
+export class SecuritySystemTargetAccessory extends TexecomAreaAccessory {
 	public constructor(
 		platform: TexecomConnectPlatform,
 		accessory: PlatformAccessory<AccessoryContext<ConfigArea>>,
@@ -24,16 +21,15 @@ export class SecuritySystemTargetAccessory
 			accessory,
 			platform.service.SecuritySystem,
 			platform.characteristic.SecuritySystemTargetState,
-			platform.characteristic.SecuritySystemTargetState.DISARM);
+			platform.characteristic.SecuritySystemTargetState.DISARM,
+		);
 	}
 
 	protected listener(): void {
 		return;
 	}
 
-	protected override async setCharacteristic(
-		value: CharacteristicValue,
-	): Promise<void> {
+	protected override setCharacteristic(value: CharacteristicValue): void {
 		if (this.config.userCode === undefined) {
 			return;
 		}
@@ -55,17 +51,12 @@ export class SecuritySystemTargetAccessory
 			default:
 		}
 
-		this.platform.log.info(
-			"%s : Security System Mode Changed : %s",
-			this.config.name,
-			state);
+		this.platform.log.info("%s : Security System Mode Changed : %s", this.config.name, state);
 
-		await this.processKeys(this.config.userCode);
+		void this.processKeys(this.config.userCode);
 	}
 
-	private async processKeys(
-		keys: string,
-	): Promise<void> {
+	private async processKeys(keys: string): Promise<void> {
 		if (this.platform.connection?.writable !== true) {
 			return;
 		}
@@ -80,5 +71,4 @@ export class SecuritySystemTargetAccessory
 
 		this.platform.connection.write(Request.panelStatus);
 	}
-
 }

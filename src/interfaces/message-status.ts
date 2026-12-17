@@ -1,4 +1,4 @@
-import { MessageStatusEvent } from "./message-status-event";
+import type { MessageStatusEvent } from "./message-status-event";
 
 export interface MessageStatus {
 	event: MessageStatusEvent;

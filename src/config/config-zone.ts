@@ -1,12 +1,5 @@
-import { ConfigAccessory } from "./config-accessory";
+import type { ConfigAccessory } from "./config-accessory";
 
-export interface ConfigZone
-	extends ConfigAccessory {
-
-	accessory:
-	| "carbon-monoxide"
-	| "contact"
-	| "motion"
-	| "smoke";
-
+export interface ConfigZone extends ConfigAccessory {
+	accessory: "carbon-monoxide" | "contact" | "motion" | "smoke";
 }
