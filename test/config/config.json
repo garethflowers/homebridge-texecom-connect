@@ -7,10 +7,7 @@
 		"advertiser": "ciao"
 	},
 	"accessories": [],
-	"plugins": [
-		"homebridge-texecom-connect",
-		"homebridge-config-ui-x"
-	],
+	"plugins": ["homebridge-texecom-connect", "homebridge-config-ui-x"],
 	"platforms": [
 		{
 			"name": "Config",
