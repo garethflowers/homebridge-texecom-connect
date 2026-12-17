@@ -1,6 +1,6 @@
 {
 	"ext": "ts",
-	"exec": "tsc && homebridge -I -D",
+	"exec": "tsc && homebridge -I -D -U ./test/config",
 	"env": {
 		"NODE_OPTIONS": "--trace-warnings"
 	},
