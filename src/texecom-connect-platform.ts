@@ -1,7 +1,6 @@
-import { EventEmitter } from "events";
-import * as net from "net";
-
-import {
+import { EventEmitter } from "node:events";
+import * as net from "node:net";
+import type {
 	API,
 	Characteristic,
 	DynamicPlatformPlugin,
@@ -17,14 +16,14 @@ import { MotionSensorAccessory } from "./accessory/motion-sensor-accessory";
 import { SecuritySystemAccessory } from "./accessory/security-system-current-accessory";
 import { SecuritySystemTargetAccessory } from "./accessory/security-system-target-accessory";
 import { SmokeSensorAccessory } from "./accessory/smoke-sensor-accessory";
-import { Config } from "./config/config";
-import { ConfigAccessory } from "./config/config-accessory";
-import { ConfigArea } from "./config/config-area";
-import { ConfigZone } from "./config/config-zone";
-import { AccessoryContext } from "./interfaces/accessory-context";
-import { Message } from "./interfaces/message";
-import { MessageAlarmEvent } from "./interfaces/message-alarm-event";
-import { MessageStatusEvent } from "./interfaces/message-status-event";
+import type { Config } from "./config/config";
+import type { ConfigAccessory } from "./config/config-accessory";
+import type { ConfigArea } from "./config/config-area";
+import type { ConfigZone } from "./config/config-zone";
+import type { AccessoryContext } from "./interfaces/accessory-context";
+import type { Message } from "./interfaces/message";
+import type { MessageAlarmEvent } from "./interfaces/message-alarm-event";
+import type { MessageStatusEvent } from "./interfaces/message-status-event";
 import { Messages } from "./interfaces/messages";
 import { PlatformName, PluginName } from "./settings";
 
@@ -65,10 +64,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 
 		this.sanitiseConfig();
 
-		this.configAccessories = [
-			...this.config.areas,
-			...this.config.zones,
-		].filter(
+		this.configAccessories = [...this.config.areas, ...this.config.zones].filter(
 			(accessory: Partial<ConfigAccessory>) =>
 				typeof accessory.name === "string" &&
 				accessory.name.length > 1 &&
@@ -99,9 +95,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 
 		const idPrefix: Messages.disarmUpdate | Messages.zoneUpdate | string =
 			prefix ??
-			(configAccessory.accessory === "security"
-				? Messages.disarmUpdate
-				: Messages.zoneUpdate);
+			(configAccessory.accessory === "security" ? Messages.disarmUpdate : Messages.zoneUpdate);
 
 		return idPrefix + idNumber;
 	}
@@ -115,24 +109,14 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 				(accessory) =>
 					!this.configAccessories.some(
 						(configAccessory: ConfigAccessory) =>
-							configAccessory.accessory ===
-								accessory.context.config.accessory &&
-							configAccessory.name ===
-								accessory.context.config.name &&
-							configAccessory.number ===
-								accessory.context.config.number &&
-							accessory.UUID ===
-								this.api.hap.uuid.generate(
-									this.getAccessoryId(configAccessory),
-								),
+							configAccessory.accessory === accessory.context.config.accessory &&
+							configAccessory.name === accessory.context.config.name &&
+							configAccessory.number === accessory.context.config.number &&
+							accessory.UUID === this.api.hap.uuid.generate(this.getAccessoryId(configAccessory)),
 					),
 			)
 			.forEach((accessory) => {
-				this.api.unregisterPlatformAccessories(
-					PluginName,
-					PlatformName,
-					[accessory],
-				);
+				this.api.unregisterPlatformAccessories(PluginName, PlatformName, [accessory]);
 			});
 	}
 
@@ -141,25 +125,16 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 	 */
 	private discoverDevices(): void {
 		this.configAccessories.forEach((configAccessory: ConfigAccessory) => {
-			const uuid: string = this.api.hap.uuid.generate(
-				this.getAccessoryId(configAccessory),
+			const uuid: string = this.api.hap.uuid.generate(this.getAccessoryId(configAccessory));
+
+			let accessory: PlatformAccessory<AccessoryContext> | undefined = this.accessories.find(
+				(acc: PlatformAccessory<AccessoryContext>) => acc.UUID === uuid,
 			);
 
-			let accessory: PlatformAccessory<AccessoryContext> | undefined =
-				this.accessories.find(
-					(acc: PlatformAccessory<AccessoryContext>) =>
-						acc.UUID === uuid,
-				);
-
 			if (accessory === undefined) {
-				accessory = new this.api.platformAccessory(
-					configAccessory.name,
-					uuid,
-				);
+				accessory = new this.api.platformAccessory(configAccessory.name, uuid);
 				this.accessories.push(accessory);
-				this.api.registerPlatformAccessories(PluginName, PlatformName, [
-					accessory,
-				]);
+				this.api.registerPlatformAccessories(PluginName, PlatformName, [accessory]);
 			}
 
 			this.initAccessory(accessory, configAccessory);
@@ -171,14 +146,12 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 		let message: Message;
 
 		switch (dataString.length) {
-			// eslint-disable-next-line @typescript-eslint/no-magic-numbers
 			case 2:
 				message = {
 					event: dataString[0] as MessageAlarmEvent,
 					state: dataString.endsWith("Y"),
 				};
 				break;
-			// eslint-disable-next-line @typescript-eslint/no-magic-numbers
 			case 5:
 				message = {
 					event: dataString.slice(0, -1) as MessageStatusEvent,
@@ -206,47 +179,35 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 			case "contact":
 				new ContactSensorAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigZone>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigZone>>,
 				);
 				break;
 			case "smoke":
 				new SmokeSensorAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigZone>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigZone>>,
 				);
 				break;
 			case "carbon-monoxide":
 				new CarbonMonoxideSensorAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigZone>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigZone>>,
 				);
 				break;
 			case "security":
 				new SecuritySystemAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigArea>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigArea>>,
 				);
 				new SecuritySystemTargetAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigArea>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigArea>>,
 				);
 				break;
 			default:
 				new MotionSensorAccessory(
 					this,
-					accessory as PlatformAccessory<
-						AccessoryContext<ConfigZone>
-					>,
+					accessory as PlatformAccessory<AccessoryContext<ConfigZone>>,
 				);
 		}
 
@@ -273,11 +234,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 	private parseData(data: string | Buffer): void {
 		const events: string[] | undefined = this.sanitiseEventData(data);
 
-		if (
-			events === undefined ||
-			events.length === 0 ||
-			events[0] === undefined
-		) {
+		if (events === undefined || events.length === 0 || events[0] === undefined) {
 			return;
 		}
 
@@ -285,9 +242,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 			this.log.debug("Socket Data:", events[0]);
 
 			if (this.connection?.destroyed === false) {
-				this.connection.destroy(
-					new RangeError("Invalid data from SmartCOM"),
-				);
+				this.connection.destroy(new RangeError("Invalid data from SmartCOM"));
 			}
 
 			return;
@@ -306,16 +261,11 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 		const defaultPort: number = 10001;
 
 		this.config.port =
-			typeof this.config.port === "number" &&
-			this.config.port >= 1 &&
-			this.config.port <= maxPort
+			typeof this.config.port === "number" && this.config.port >= 1 && this.config.port <= maxPort
 				? Math.floor(this.config.port)
 				: defaultPort;
 
-		this.config.host =
-			typeof this.config.host === "string"
-				? this.config.host.trim()
-				: "127.0.0.1";
+		this.config.host = typeof this.config.host === "string" ? this.config.host.trim() : "127.0.0.1";
 
 		if (!Array.isArray(this.config.areas)) {
 			this.config.areas = [];
@@ -326,9 +276,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 		}
 	}
 
-	private sanitiseEventData(
-		data: string | Buffer | unknown,
-	): string[] | undefined {
+	private sanitiseEventData(data: string | Buffer | unknown): string[] | undefined {
 		return typeof data === "string" || Buffer.isBuffer(data)
 			? data
 					.toString()
@@ -343,11 +291,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 	 * Restarts the socket connection to SmartCom.
 	 */
 	private socketRestart(): void {
-		this.log.info(
-			"Reconnecting to SmartCom - %s:%s",
-			this.config.host,
-			this.config.port,
-		);
+		this.log.info("Reconnecting to SmartCom - %s:%s", this.config.host, this.config.port);
 
 		this.socketShutdown();
 
@@ -375,19 +319,11 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 			.createConnection(this.config.port, this.config.host)
 			.setEncoding("utf8")
 			.on("connect", () => {
-				this.log.info(
-					"Connected to SmartCom - %s:%s",
-					this.config.host,
-					this.config.port,
-				);
+				this.log.info("Connected to SmartCom - %s:%s", this.config.host, this.config.port);
 			})
 			.on("error", (error: Error & { code?: string }) => {
 				if (error.code === "ECONNREFUSED") {
-					this.log.error(
-						"Unable to connect to %s:%s",
-						this.config.host,
-						this.config.port,
-					);
+					this.log.error("Unable to connect to %s:%s", this.config.host, this.config.port);
 				} else {
 					this.log.error(error.message);
 				}
@@ -396,11 +332,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 				if (hadError) {
 					this.socketRestart();
 				} else {
-					this.log.info(
-						"Disconnected from SmartCom - %s:%s",
-						this.config.host,
-						this.config.port,
-					);
+					this.log.info("Disconnected from SmartCom - %s:%s", this.config.host, this.config.port);
 				}
 			})
 			.on("data", this.parseData.bind(this));
@@ -410,10 +342,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 		const verificationTimeout: number = 10000;
 
 		global.setTimeout(() => {
-			if (
-				this.lastSocketResponse === 0 &&
-				this.connection?.destroyed === false
-			) {
+			if (this.lastSocketResponse === 0 && this.connection?.destroyed === false) {
 				this.connection.destroy(new Error("No response from SmartCom"));
 			}
 		}, verificationTimeout);

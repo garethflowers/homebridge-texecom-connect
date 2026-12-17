@@ -1,4 +1,4 @@
-import { Messages } from "./messages";
+import type { Messages } from "./messages";
 
 export type MessageStatusEvent =
 	| Messages.armingUpdate

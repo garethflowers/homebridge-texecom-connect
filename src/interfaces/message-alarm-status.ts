@@ -1,4 +1,4 @@
-import { MessageAlarmEvent } from "./message-alarm-event";
+import type { MessageAlarmEvent } from "./message-alarm-event";
 
 export interface MessageAlarmStatus {
 	event: MessageAlarmEvent;

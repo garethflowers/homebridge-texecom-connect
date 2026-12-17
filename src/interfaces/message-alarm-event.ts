@@ -1,5 +1,3 @@
-import { Messages } from "./messages";
+import type { Messages } from "./messages";
 
-export type MessageAlarmEvent =
-	| Messages.systemArmed
-	| Messages.systemDisarmed;
+export type MessageAlarmEvent = Messages.systemArmed | Messages.systemDisarmed;

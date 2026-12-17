@@ -1,11 +1,10 @@
-import { promisify } from "util";
+import { promisify } from "node:util";
+import type { CharacteristicValue, PlatformAccessory } from "homebridge";
 
-import { CharacteristicValue, PlatformAccessory } from "homebridge";
-
-import { ConfigArea } from "../config/config-area";
-import { AccessoryContext } from "../interfaces/accessory-context";
+import type { ConfigArea } from "../config/config-area";
+import type { AccessoryContext } from "../interfaces/accessory-context";
 import { Request } from "../interfaces/requests";
-import { TexecomConnectPlatform } from "../texecom-connect-platform";
+import type { TexecomConnectPlatform } from "../texecom-connect-platform";
 
 import { TexecomAreaAccessory } from "./texecom-area-accessory";
 
@@ -39,28 +38,20 @@ export class SecuritySystemTargetAccessory extends TexecomAreaAccessory {
 
 		let state: string = "Off";
 
-		// eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
 		switch (value) {
-			case this.platform.characteristic.SecuritySystemTargetState
-				.STAY_ARM:
+			case this.platform.characteristic.SecuritySystemTargetState.STAY_ARM:
 				state = "Home";
 				break;
-			case this.platform.characteristic.SecuritySystemTargetState
-				.AWAY_ARM:
+			case this.platform.characteristic.SecuritySystemTargetState.AWAY_ARM:
 				state = "Away";
 				break;
-			case this.platform.characteristic.SecuritySystemTargetState
-				.NIGHT_ARM:
+			case this.platform.characteristic.SecuritySystemTargetState.NIGHT_ARM:
 				state = "Night";
 				break;
 			default:
 		}
 
-		this.platform.log.info(
-			"%s : Security System Mode Changed : %s",
-			this.config.name,
-			state,
-		);
+		this.platform.log.info("%s : Security System Mode Changed : %s", this.config.name, state);
 
 		void this.processKeys(this.config.userCode);
 	}

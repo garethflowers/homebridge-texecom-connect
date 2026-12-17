@@ -1,6 +1,4 @@
-import { MessageAlarmStatus } from "./message-alarm-status";
-import { MessageStatus } from "./message-status";
+import type { MessageAlarmStatus } from "./message-alarm-status";
+import type { MessageStatus } from "./message-status";
 
-export type Message =
-	| MessageAlarmStatus
-	| MessageStatus;
+export type Message = MessageAlarmStatus | MessageStatus;

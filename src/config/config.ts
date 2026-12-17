@@ -1,11 +1,9 @@
-import { PlatformConfig } from "homebridge";
+import type { PlatformConfig } from "homebridge";
 
-import { ConfigArea } from "./config-area";
-import { ConfigZone } from "./config-zone";
+import type { ConfigArea } from "./config-area";
+import type { ConfigZone } from "./config-zone";
 
-export interface Config
-	extends PlatformConfig {
-
+export interface Config extends PlatformConfig {
 	areas: readonly ConfigArea[];
 
 	host: string;
@@ -13,5 +11,4 @@ export interface Config
 	port: number;
 
 	zones: readonly ConfigZone[];
-
 }

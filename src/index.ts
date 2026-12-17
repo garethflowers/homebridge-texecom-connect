@@ -1,4 +1,4 @@
-import { API } from "homebridge";
+import type { API } from "homebridge";
 
 import { PlatformName } from "./settings";
 import { TexecomConnectPlatform } from "./texecom-connect-platform";
