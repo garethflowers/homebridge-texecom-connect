@@ -64,7 +64,7 @@
 				},
 				{
 					"accessory": "motion",
-					"name": "Room 4 Sensor",
+					"name": "Room 4 Motion Sensor",
 					"number": 6
 				},
 				{
