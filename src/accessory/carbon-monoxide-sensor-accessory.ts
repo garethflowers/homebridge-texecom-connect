@@ -1,17 +1,15 @@
-import { CharacteristicValue, PlatformAccessory } from "homebridge";
+import type { CharacteristicValue, PlatformAccessory } from "homebridge";
 
-import { ConfigZone } from "../config/config-zone";
-import { AccessoryContext } from "../interfaces/accessory-context";
-import { TexecomConnectPlatform } from "../texecom-connect-platform";
+import type { ConfigZone } from "../config/config-zone";
+import type { AccessoryContext } from "../interfaces/accessory-context";
+import type { TexecomConnectPlatform } from "../texecom-connect-platform";
 
 import { TexecomZoneAccessory } from "./texecom-zone-accessory";
 
 /**
  * Carbon Monoxide Sensor Accessory
  */
-export class CarbonMonoxideSensorAccessory
-	extends TexecomZoneAccessory {
-
+export class CarbonMonoxideSensorAccessory extends TexecomZoneAccessory {
 	public constructor(
 		platform: TexecomConnectPlatform,
 		accessory: PlatformAccessory<AccessoryContext<ConfigZone>>,
@@ -21,12 +19,11 @@ export class CarbonMonoxideSensorAccessory
 			accessory,
 			platform.service.SmokeSensor,
 			platform.characteristic.CarbonMonoxideDetected,
-			platform.characteristic.CarbonMonoxideDetected.CO_LEVELS_NORMAL);
+			platform.characteristic.CarbonMonoxideDetected.CO_LEVELS_NORMAL,
+		);
 	}
 
-	protected listener(
-		value: CharacteristicValue,
-	): void {
+	protected listener(value: CharacteristicValue): void {
 		this.characteristic.updateValue(
 			value === true
 				? this.platform.characteristic.CarbonMonoxideDetected.CO_LEVELS_ABNORMAL
@@ -36,9 +33,7 @@ export class CarbonMonoxideSensorAccessory
 		this.platform.log.debug(
 			"%s : Carbon Monoxide Detected : %s",
 			this.config.name,
-			value === true
-				? "Yes"
-				: "No");
+			value === true ? "Yes" : "No",
+		);
 	}
-
 }

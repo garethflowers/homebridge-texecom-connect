@@ -1,0 +1,91 @@
+{
+	"bridge": {
+		"name": "HomebridgeTexecomConnect",
+		"username": "AA:BB:CC:DD:EE:FF",
+		"port": 50000,
+		"pin": "031-45-154",
+		"advertiser": "ciao"
+	},
+	"accessories": [],
+	"plugins": ["homebridge-texecom-connect", "homebridge-config-ui-x"],
+	"platforms": [
+		{
+			"name": "Config",
+			"platform": "config",
+			"port": 8001,
+			"auth": "none",
+			"theme": "orange",
+			"lightingMode": "dark",
+			"menuMode": "freeze",
+			"tempUnits": "c",
+			"lang": "en",
+			"enableMdnsAdvertise": true,
+			"nodeUpdatePolicy": "all"
+		},
+		{
+			"host": "192.168.1.4",
+			"port": 10001,
+			"areas": [
+				{
+					"accessory": "security",
+					"name": "House",
+					"number": 1,
+					"userCode": "1234"
+				}
+			],
+			"zones": [
+				{
+					"accessory": "contact",
+					"name": "Door 1",
+					"number": 1
+				},
+				{
+					"accessory": "contact",
+					"name": "Door 2",
+					"number": 2
+				},
+				{
+					"accessory": "motion",
+					"name": "Room 1 Motion Sensor",
+					"number": 3
+				},
+				{
+					"accessory": "motion",
+					"name": "Room 2 Motion Sensor",
+					"number": 4
+				},
+				{
+					"accessory": "motion",
+					"name": "Room 3 Motion Sensor",
+					"number": 5
+				},
+				{
+					"accessory": "motion",
+					"name": "Room 4 Motion Sensor",
+					"number": 6
+				},
+				{
+					"accessory": "motion",
+					"name": "Bedroom 1",
+					"number": 7
+				},
+				{
+					"accessory": "motion",
+					"name": "Bedroom 2",
+					"number": 8
+				},
+				{
+					"accessory": "motion",
+					"name": "Bedroom 3",
+					"number": 9
+				},
+				{
+					"accessory": "motion",
+					"name": "Bedroom 4",
+					"number": 10
+				}
+			],
+			"platform": "TexecomConnect"
+		}
+	]
+}
