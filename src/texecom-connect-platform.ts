@@ -26,7 +26,7 @@ import { Message } from "./interfaces/message";
 import { MessageAlarmEvent } from "./interfaces/message-alarm-event";
 import { MessageStatusEvent } from "./interfaces/message-status-event";
 import { Messages } from "./interfaces/messages";
-import { platformName, pluginName } from "./settings";
+import { PlatformName, PluginName } from "./settings";
 
 /**
  * Texecom Connect Platform.
@@ -129,8 +129,8 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 			)
 			.forEach((accessory) => {
 				this.api.unregisterPlatformAccessories(
-					pluginName,
-					platformName,
+					PluginName,
+					PlatformName,
 					[accessory],
 				);
 			});
@@ -157,7 +157,7 @@ export class TexecomConnectPlatform implements DynamicPlatformPlugin {
 					uuid,
 				);
 				this.accessories.push(accessory);
-				this.api.registerPlatformAccessories(pluginName, platformName, [
+				this.api.registerPlatformAccessories(PluginName, PlatformName, [
 					accessory,
 				]);
 			}
